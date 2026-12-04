@@ -132,8 +132,8 @@ export class InputManager {
       strafeRight: this.keys.has("KeyD") || this.keys.has("ArrowRight"),
       moveUp: this.keys.has("Numpad8"),
       moveDown: this.keys.has("Numpad2"),
-      moveLeft: this.keys.has("Numpad6"),  // Per user doc: 6 is left
-      moveRight: this.keys.has("Numpad4"), // Per user doc: 4 is right
+      moveLeft: this.keys.has("Numpad4"),
+      moveRight: this.keys.has("Numpad6"),
       moveNW: this.keys.has("Numpad7"),
       moveNE: this.keys.has("Numpad9"),
       moveSW: this.keys.has("Numpad1"),

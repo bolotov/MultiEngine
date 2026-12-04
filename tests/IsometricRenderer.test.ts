@@ -49,13 +49,27 @@ class MockCanvasContext {
   }
 }
 
+class DitherCanvasContext extends MockCanvasContext {
+  public imageData: { data: Uint8ClampedArray } = {
+    data: new Uint8ClampedArray([128, 128, 128, 255]),
+  };
+
+  public getImageData(): ImageData {
+    return this.imageData as unknown as ImageData;
+  }
+
+  public putImageData(imageData: ImageData): void {
+    this.imageData = { data: imageData.data };
+  }
+}
+
 Deno.test("IsometricRenderer: Full render cycle validation", () => {
   const world = new World(20, 20, 20);
   world.setVoxel(0, 0, 0, 1);
 
   const camera: Camera = {
-    position: new Vector3(0, 0, 10),
-    rotation: new Vector3(0, 0, 0),
+    position: new Vector3(0, -10, 10),
+    rotation: new Vector3(-0.615, Math.PI / 4, 0),
     zoom: 0.1, // Very wide view
     fov: 60,
     projection: ProjectionType.Isometric,
@@ -99,6 +113,28 @@ Deno.test("IsometricRenderer: Full render cycle validation", () => {
   );
 
   console.log("IsometricRenderer test suite completed successfully.");
+});
+
+Deno.test("IsometricRenderer: Screenspace dithering has its runtime dependency", () => {
+  const renderer = new IsometricRenderer();
+  renderer.resize(1, 1);
+  const ctx = new DitherCanvasContext();
+
+  renderer.render(
+    new World(1, 1, 1),
+    {
+      position: new Vector3(0, 0, 10),
+      rotation: new Vector3(-0.615, Math.PI / 4, 0),
+      zoom: 1,
+      fov: 60,
+      projection: ProjectionType.Isometric,
+      isMathProper: true,
+    },
+    ctx as unknown as CanvasRenderingContext2D,
+    new Registry(),
+  );
+
+  assert.assert(ctx.imageData.data[0] !== 128, "DitherTool was not applied");
 });
 
 Deno.test("IsometricRenderer: Entity depth sorting", () => {

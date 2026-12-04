@@ -60,7 +60,7 @@ export class InteractionSystem {
     const item = player.carriedItem;
     if (!item) return;
 
-    let placePos = player.position.clone().add(new Vector3(Math.cos(player.rotation.y), Math.sin(player.rotation.y), 0).multiplyScalar(1.5));
+    let placePos = player.position.clone().add(new Vector3(-Math.sin(player.rotation.y), Math.cos(player.rotation.y), 0).multiplyScalar(1.5));
 
     if (hit) {
       if (hit.source === "entity" && hit.entityId) {

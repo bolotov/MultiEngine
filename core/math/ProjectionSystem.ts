@@ -2,6 +2,8 @@ import { Vector3 } from "./Vector3.ts";
 import { Camera, ProjectionType } from "../types.ts";
 import { Matrix4 } from "./Matrix4.ts";
 
+export const TRUE_ISOMETRIC_PITCH = -Math.atan(Math.SQRT1_2);
+
 export enum ProjectionStrategy {
   ARCHITECT = 0, // True Isometric (30 deg)
   CLASSIC = 1,   // 2:1 Dimetric (Pixel Art)

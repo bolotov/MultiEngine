@@ -1,5 +1,5 @@
 import { NDArray } from "../../deps.ts";
-import { VoxelID } from "./types.ts";
+import { VoxelID } from "../types.ts";
 
 /**
  * StretchInfo defines how each axis of a source pattern should absorb
@@ -44,12 +44,12 @@ export class VoxelExpander {
    */
   public expand(char: string | number, targetShape: number[], depth: number = 0): typeof NDArray {
     // 0. Resolve Alias first
-    const resolvedChar = this.registry.aliases[char] ?? char;
+    const resolvedChar = this.registry.aliases?.[char] ?? char;
     const glyph = this.registry.glyphs[resolvedChar] ?? resolvedChar;
 
     // 1. Handle Leaf Blocks: No height stretch, no recursion.
     // They are rendered only in the bottom-most layer (Z=0).
-    if (this.registry.leafBlocks.has(resolvedChar)) {
+    if (this.registry.leafBlocks?.has(resolvedChar)) {
       const result = this.createArray(targetShape);
 
       // If it's a pattern, project it only to the bottom layer
@@ -134,10 +134,10 @@ export class VoxelExpander {
   private isTerminal(char: string | number, depth: number): boolean {
     if (depth >= this.maxDepth) return true;
     if (typeof char === 'number') return true;
-    if (this.registry.wholeBlocks.has(char)) return true;
-    if (this.registry.nonExpandableBlocks.has(char)) return true;
-    if (this.registry.leafBlocks.has(char)) return true; // Leaf nodes are terminal
-    return !this.registry.glyphs[char];
+    if (this.registry.wholeBlocks?.has(char)) return true;
+    if (this.registry.nonExpandableBlocks?.has(char)) return true;
+    if (this.registry.leafBlocks?.has(char)) return true; // Leaf nodes are terminal
+    return !this.registry.glyphs?.[char];
   }
 
   private resolveMaterial(char: string | number): VoxelID {

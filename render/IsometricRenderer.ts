@@ -7,6 +7,7 @@ import { ParticleRenderer } from "./ParticleRenderer.ts";
 import { BiologicalRenderer } from "./BiologicalRenderer.ts";
 import { ProjectionSystem } from "../core/math/ProjectionSystem.ts";
 import { Color } from "../common/Color.ts";
+import { DitherTool } from "../core/math/DitherTool.ts";
 
 import { FrustumCuller } from "../core/math/FrustumCuller.ts";
 
@@ -14,7 +15,8 @@ import { FrustumCuller } from "../core/math/FrustumCuller.ts";
  * Solid isometric renderer. Handles both pixel-locked and vector styles.
  */
 export class IsometricRenderer implements Renderer {
-  public readonly name = "Isometric";
+  constructor(public readonly name: string = "Isometric") {}
+
   public width = 800;
   public height = 600;
   public clippingDistance = 500;
@@ -171,6 +173,7 @@ export class IsometricRenderer implements Renderer {
   }
 
   private applyScreenspaceDither(ctx: CanvasRenderingContext2D): void {
+    if (!ctx.getImageData) return;
     const imageData = ctx.getImageData(0, 0, this.width, this.height);
     const data = imageData.data;
 

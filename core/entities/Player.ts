@@ -45,12 +45,9 @@ export class Player implements Entity {
     this.rig.update(dt, this.lastMoveMag, this.rotation.y, this.position);
   }
 
-  public handleInput(intents: UserIntents, mouseDelta: { x: number, y: number }, world: World, isIsometric: boolean = false): void {
+  public handleInput(intents: UserIntents, mouseDelta: { x: number, y: number }, world: World, isIsometric: boolean = false, isometricYaw: number = 0): void {
     if (!isIsometric) {
-      // Unified Fix: Standard FPS mouse convention.
-      // Mouse Right -> Turn Right (Decrease Yaw in CCW).
-      this.rotation.y -= mouseDelta.x * this.rotationSensitivity;
-      // Core Fix: Move Mouse UP (neg y) -> Increase Pitch (Look Up).
+      this.rotation.y += mouseDelta.x * this.rotationSensitivity;
       this.rotation.x -= mouseDelta.y * this.rotationSensitivity;
       this.rotation.x = Math.max(-1.4, Math.min(1.4, this.rotation.x));
     }
@@ -59,28 +56,26 @@ export class Player implements Entity {
     const speed = intents.run ? this.moveSpeed * 2 : this.moveSpeed;
 
     if (isIsometric) {
-      // Compass-like oriented controls for Isometry (Absolute to Screen)
-      // Standard NE view (Yaw 45 deg) mapping:
-      // Up-Screen (Numpad 8, W) -> North-West
-      if (intents.moveForward || intents.moveUp) { dx -= 1; dy += 1; }
-      // Down-Screen (Numpad 2, S) -> South-East
-      if (intents.moveBackward || intents.moveDown) { dx += 1; dy -= 1; }
-      // Left-Screen (Numpad 6, A) -> South-West
-      if (intents.strafeLeft || intents.moveLeft) { dx -= 1; dy -= 1; }
-      // Right-Screen (Numpad 4, D) -> North-East
-      if (intents.strafeRight || intents.moveRight) { dx += 1; dy += 1; }
+      const upX = -Math.sin(isometricYaw), upY = Math.cos(isometricYaw);
+      const rightX = Math.cos(isometricYaw), rightY = Math.sin(isometricYaw);
+      const addDirection = (x: number, y: number) => { dx += x; dy += y; };
 
-      // Axis-aligned Directions (Numpad 7, 9, 1, 3)
-      if (intents.moveNW) { dx -= 1; } // West
-      if (intents.moveNE) { dy += 1; } // North
-      if (intents.moveSW) { dy -= 1; } // South
-      if (intents.moveSE) { dx += 1; } // East
+      if (intents.moveForward) addDirection(-upX, -upY);
+      if (intents.moveBackward) addDirection(upX, upY);
+      if (intents.moveUp) addDirection(upX, upY);
+      if (intents.moveDown) addDirection(-upX, -upY);
+      if (intents.strafeLeft || intents.moveLeft) addDirection(-rightX, -rightY);
+      if (intents.strafeRight || intents.moveRight) addDirection(rightX, rightY);
+      if (intents.moveNW) addDirection(upX - rightX, upY - rightY);
+      if (intents.moveNE) addDirection(upX + rightX, upY + rightY);
+      if (intents.moveSW) addDirection(-upX - rightX, -upY - rightY);
+      if (intents.moveSE) addDirection(-upX + rightX, -upY + rightY);
     } else {
       // Character-relative controls for FPS view
       const cosR = Math.cos(this.rotation.y), sinR = Math.sin(this.rotation.y);
       // North Basis (+Y Forward):
-      if (intents.moveForward)  { dx -= sinR * speed; dy += cosR * speed; }
-      if (intents.moveBackward) { dx += sinR * speed; dy -= cosR * speed; }
+      if (intents.moveForward)  { dx += sinR * speed; dy -= cosR * speed; }
+      if (intents.moveBackward) { dx -= sinR * speed; dy += cosR * speed; }
       if (intents.strafeLeft)   { dx -= cosR * speed; dy -= sinR * speed; }
       if (intents.strafeRight)  { dx += cosR * speed; dy += sinR * speed; }
     }
@@ -90,9 +85,8 @@ export class Player implements Entity {
       const finalDx = (dx / moveMag) * speed;
       const finalDy = (dy / moveMag) * speed;
 
-      // Character faces the direction of movement
-      // Added PI to fix the "facing opposite direction" bug in Isometry.
-      if (isIsometric) this.rotation.y = Math.atan2(dy, dx) + Math.PI / 2;
+      // Yaw zero faces +Y, so derive the angle from the forward basis (-sin(yaw), cos(yaw)).
+      if (isIsometric) this.rotation.y = Math.atan2(-dx, dy);
       this.lastMoveMag = this.lastMoveMag * 0.8 + speed * 0.2;
 
       const nextPosX = this.position.clone(); nextPosX.x += finalDx;

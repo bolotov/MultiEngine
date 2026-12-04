@@ -1,4 +1,4 @@
-import { VoxelExpander, GlyphRegistry } from "../core/VoxelExpansion.ts";
+import { VoxelExpander, GlyphRegistry } from "../core/world/VoxelExpansion.ts";
 import { assert } from "../deps.ts";
 
 Deno.test("VoxelExpander: 3x3 expansion with stretching", () => {

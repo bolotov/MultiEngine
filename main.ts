@@ -174,7 +174,8 @@ async function main() {
 
       // Register standard 2D renderers
       engine.registerRenderer(new RaycastRenderer());
-      engine.registerRenderer(new IsometricRenderer());
+      engine.registerRenderer(new IsometricRenderer("Bird's Eye"));
+      engine.registerRenderer(new IsometricRenderer("True Isometric (Painter)"));
       engine.registerRenderer(new SmoothRenderer());
 
       // Attempt to register Hardware-Accelerated Renderers

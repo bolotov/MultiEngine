@@ -16,6 +16,7 @@ import { InteractionSystem } from "./Interaction.ts";
 import { L } from "../deps.ts";
 import { MAPS } from "./world/Maps.ts";
 import { Vector3 } from "./math/Vector3.ts";
+import { TRUE_ISOMETRIC_PITCH } from "./math/ProjectionSystem.ts";
 
 export enum RenderMode { REALTIME = 0, CACHED_BREATH = 1 }
 
@@ -51,6 +52,9 @@ export class EngineOrchestrator {
   private isoRotationIndex = 0;
   private readonly isoAngles = [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4];
   private readonly isoNames = ["North-East", "North-West", "South-West", "South-East"];
+  private isoYaw = this.isoAngles[0];
+  private isoPitch = -0.615;
+  private isoMouseTurn = 0;
 
   constructor(public world: World, public player: Player, public camera: Camera, registry: Registry, expander: any, private canvas: HTMLCanvasElement, private stats?: HTMLElement) {
     this.input = new InputManager(canvas);
@@ -106,6 +110,8 @@ export class EngineOrchestrator {
     }
     if (cmd === "cycle_iso") {
       this.isoRotationIndex = (this.isoRotationIndex + 1) % this.isoAngles.length;
+      this.isoYaw = this.isoAngles[this.isoRotationIndex];
+      this.isoMouseTurn = 0;
       L.info(`Isometric View: ${this.isoNames[this.isoRotationIndex]}`);
     }
     if (cmd === "smooth") {
@@ -156,11 +162,33 @@ export class EngineOrchestrator {
     if (!this.running) return;
     this.frame++;
     const intents = this.input.getIntents(), mouseDelta = this.input.consumeMouseDelta();
+    let isTrueIso = this.renderers[this.currentRendererIndex]?.name === "True Isometric (Painter)";
     if (intents.toggleConsole) { this.console.toggle(); this.needsRedraw = true; }
     if (!this.isPaused) {
       if (intents.toggleProjection) this.setRenderer(this.currentRendererIndex + 1);
+      const currentRenderer = this.renderers[this.currentRendererIndex];
+      isTrueIso = currentRenderer?.name === "True Isometric (Painter)";
       const isIso = this.camera.projection === ProjectionType.Isometric;
-      this.player.handleInput(intents, mouseDelta, this.world, isIso);
+      if (isIso) {
+        if (isTrueIso) {
+          this.isoMouseTurn -= mouseDelta.x * this.player.rotationSensitivity;
+          const quarterTurn = Math.PI / 2;
+          while (this.isoMouseTurn <= -quarterTurn / 2) {
+            this.isoRotationIndex = (this.isoRotationIndex + this.isoAngles.length - 1) % this.isoAngles.length;
+            this.isoMouseTurn += quarterTurn;
+          }
+          while (this.isoMouseTurn >= quarterTurn / 2) {
+            this.isoRotationIndex = (this.isoRotationIndex + 1) % this.isoAngles.length;
+            this.isoMouseTurn -= quarterTurn;
+          }
+          this.isoYaw = this.isoAngles[this.isoRotationIndex];
+        } else {
+          this.isoYaw += mouseDelta.x * this.player.rotationSensitivity;
+          this.isoPitch = Math.max(-1.4, Math.min(-0.1, this.isoPitch - mouseDelta.y * this.player.rotationSensitivity));
+        }
+      }
+      const viewYaw = isTrueIso ? this.isoAngles[this.isoRotationIndex] : this.isoYaw;
+      this.player.handleInput(intents, mouseDelta, this.world, isIso, viewYaw);
       this.player.update(0.016); this.world.update(0.016);
       if (intents.interact) {
         const hit = this.picker.pick(this.renderers[this.currentRendererIndex], this.world, this.camera, this.canvas.width / 2, this.canvas.height / 2);
@@ -184,9 +212,10 @@ export class EngineOrchestrator {
       this.camera.position = this.player.position.clone(); this.camera.position.z += this.player.eyeHeight;
       this.camera.rotation = this.player.rotation.clone();
     } else {
-      // Locking ISO Camera to the cycled perspective
-      this.camera.rotation.set(-0.615, this.isoAngles[this.isoRotationIndex], 0);
-      const dist = 500, p = this.camera.rotation.x, y = this.camera.rotation.y;
+      const pitch = isTrueIso ? TRUE_ISOMETRIC_PITCH : this.isoPitch;
+      const yaw = isTrueIso ? this.isoAngles[this.isoRotationIndex] : this.isoYaw;
+      this.camera.rotation.set(pitch, yaw, 0);
+      const dist = 500, p = pitch, y = yaw;
       const fX = -Math.cos(p) * Math.sin(y), fY = Math.cos(p) * Math.cos(y), fZ = Math.sin(p);
       this.camera.position.set(this.player.position.x - fX*dist, this.player.position.y - fY*dist, this.player.position.z - fZ*dist);
     }
@@ -256,7 +285,7 @@ export class EngineOrchestrator {
 
   private cameraStateChanged(): boolean {
     const c = this.camera;
-    const changed = Math.abs(c.position.x - this.prevCameraState.pos.x) > 0.001 || Math.abs(c.position.y - this.prevCameraState.pos.y) > 0.001 || Math.abs(c.position.z - this.prevCameraState.pos.z) > 0.001 || Math.abs(c.rotation.y - this.prevCameraState.rot.y) > 0.001 || c.zoom !== this.prevCameraState.zoom || c.projection !== this.prevCameraState.projection;
+    const changed = Math.abs(c.position.x - this.prevCameraState.pos.x) > 0.001 || Math.abs(c.position.y - this.prevCameraState.pos.y) > 0.001 || Math.abs(c.position.z - this.prevCameraState.pos.z) > 0.001 || Math.abs(c.rotation.x - this.prevCameraState.rot.x) > 0.001 || Math.abs(c.rotation.y - this.prevCameraState.rot.y) > 0.001 || c.zoom !== this.prevCameraState.zoom || c.projection !== this.prevCameraState.projection;
     this.prevCameraState = { pos: c.position.clone(), rot: c.rotation.clone(), zoom: c.zoom, projection: c.projection };
     return changed;
   }
