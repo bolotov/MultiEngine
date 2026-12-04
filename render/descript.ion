@@ -1,0 +1,4 @@
+Renderer.ts Abstract interface for all rendering strategies.
+RaycastRenderer.ts DDA-based perspective raycasting implementation.
+IsometricRenderer.ts True Mathematical Isometric (30-degree) renderer.
+RayHit.ts Unified intersection result for hybrid rendering.

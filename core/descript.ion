@@ -1,0 +1,14 @@
+World.ts Canonical source of truth for voxel data and entities.
+types.ts Shared interfaces and enums (Vector3, RayHit, etc).
+VoxelExpansion.ts Recursive expansion and stretching of glyphs into volumes.
+Registry.ts Material definitions (colors, physical properties).
+GlyphLoader.ts Loader for declarative font data structures.
+SpatialQuery.ts Utilities for voxel adjacency, occlusion, and face culling.
+Engine.ts Orchestrator for the game loop and renderer switching.
+Item.ts Base interactive physical object with tactical metadata.
+Box.ts Container with health and functional state management.
+Input.ts Hardware event translation into high-level User Intents.
+Physics.ts Movement integration and voxel-based radial collision.
+Player.ts Data container and controller for the human-controlled entity.
+LevelLoader.ts Service for parsing ASCII maps and spawning entities.
+Picker.ts Service for cross-renderer object selection.

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Voxel Engine</title>
+    <style>
+        body { margin: 0; background: #222; color: #eee; font-family: monospace; overflow: hidden; }
+        canvas { display: block; image-rendering: pixelated; width: 100vw; height: 100vh; object-fit: contain; }
+        #overlay { position: absolute; top: 10px; left: 10px; pointer-events: none; background: rgba(0,0,0,0.5); padding: 10px; }
+        #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; border: 1px solid white; pointer-events: none; border-radius: 50%; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <canvas id="engine-canvas"></canvas>
+    <div id="crosshair"></div>
+    <div id="overlay">
+        Unified Voxel Engine (TS)<br>
+        <span id="stats">Initializing...</span>
+    </div>
+    <script type="importmap">
+    {
+        "imports": {
+            "ndarray-wasm/": "./ndarray-wasm/",
+            "./": "./"
+        }
+    }
+    </script>
+    <script type="module" src="main.dist.js"></script>
+</body>
+</html>

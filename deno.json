@@ -1,0 +1,17 @@
+{
+  "imports": {
+    "ndarray-wasm/": "./ndarray-wasm/",
+    "std/": "https://deno.land/std@0.224.0/"
+  },
+  "compilerOptions": {
+    "strict": true,
+    "lib": ["dom", "dom.iterable", "deno.ns"]
+  },
+  "tasks": {
+    "test": "deno test --allow-read --allow-env",
+    "dev": "deno run --allow-read --allow-net --watch main.ts",
+    "bundle": "deno run -A build.ts",
+    "serve": "deno task bundle && deno run --allow-net --allow-read https://deno.land/std@0.224.0/http/file_server.ts . --port 8888",
+    "build-wasm": "wat2wasm ndarray-wasm/assembly/release.wat -o ndarray-wasm/build/release.wasm"
+  }
+}

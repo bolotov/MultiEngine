@@ -1,0 +1,10 @@
+main.ts Engine entry point and browser loop orchestrator.
+build.ts Build script using esbuild and Deno loader for browser bundling.
+index.html Web entry point with canvas and overlay.
+deno.json Deno configuration, import maps, and task definitions.
+main.dist.js Generated browser-compatible bundle (do not edit).
+ndarray-wasm Math library for high-performance voxel operations.
+tests/ Unit tests for engine logic.
+core/ Core world state and voxel logic.
+render/ Rendering strategies and projection math.
+ui/ UI components (Console, HUD).

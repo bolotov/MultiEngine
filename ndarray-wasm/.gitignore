@@ -1,0 +1,11 @@
+# --- NDArray WASM: Separate Entity gitignore ---
+
+# Build Artifacts
+# release.wasm is built from assembly/release.wat via deno task build-wasm
+build/
+
+# Dependencies (if npm is used)
+node_modules/
+
+# OS specific
+.DS_Store
